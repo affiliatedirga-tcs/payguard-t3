@@ -1,0 +1,10 @@
+import test from"node:test";import assert from"node:assert";
+import{checkPolicy,placeholderRequest}from"../src/policy.mjs";
+import{delegationGrants}from"../src/t3.mjs";
+const A=["DEST"];
+test("allowlisted small payment allowed",()=>assert.equal(checkPolicy({destination:"DEST",amount:1,allowlist:A}).allowed,true));
+test("50 blocked",()=>assert.equal(checkPolicy({destination:"DEST",amount:50,allowlist:A}).allowed,false));
+test("non-allowlist blocked",()=>assert.equal(checkPolicy({destination:"X",amount:1,allowlist:A}).allowed,false));
+test("approval above 2",()=>assert.equal(checkPolicy({destination:"DEST",amount:3,allowlist:A}).allowed,false));
+test("placeholder only",()=>assert.deepEqual(placeholderRequest(["email"]),{email:"{{profile.email}}"}));
+test("delegation grant shape",()=>{const g=delegationGrants("did:t3n:abc");assert.equal(g[0].function,"check-policy");assert.equal(g[0].grantee,"did:t3n:abc");});
